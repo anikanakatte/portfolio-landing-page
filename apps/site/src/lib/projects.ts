@@ -1,5 +1,5 @@
 // Projects come from GitHub: every public, non-fork repo of GITHUB_USER tagged with the
-// topic `portfolio`. Fetched once per build (memoised). See CLAUDE.md "Decisions".
+// topic `portfolio`. Fetched once per build (memoised). See AGENTS.md "Content and data".
 import { GITHUB_USER, gh, safely } from './github';
 
 export const PORTFOLIO_TOPIC = 'portfolio';
