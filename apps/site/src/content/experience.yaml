@@ -1,0 +1,32 @@
+# Work history shown on the "date due" slip (331.7). Sorted by date on the site, so file order
+# doesn't matter. Each entry needs a unique id. The homepage shows
+# `highlight` if there is one, otherwise the first bullet.
+- id: flipkart
+  role: UI Engineer
+  org: Flipkart via EnterpriseMinds
+  start: Jul 2023
+  end: Now
+  highlight: I built the chat and voice interface for Plato’s AI copilot and made streamed replies recover after dropped connections.
+  bullets:
+    - I built the React interface for Plato’s AI copilot. Analysts can ask questions by text or voice, view custom charts and run root cause analysis without creating one-off dashboards.
+    - I developed the drag-and-drop dashboard editor in React and Redux for Plato, Flipkart’s analytics platform, used by about 5,000 analysts.
+    - I increased table capacity from 5,000 to 100,000 rows by building a virtualised grid and extending the pivot table library.
+    - I evaluated three speech recognition options and wrote the technical specification for the copilot’s voice input.
+    - I raised frontend test coverage from near zero to over 80%, including legacy code. I built CI/CD pipelines and made tests and a SonarQube quality check part of pull requests.
+    - I mentored five engineers through pairing, code reviews and day-to-day technical guidance.
+    - I built the entire frontend for the Big Billion Days dashboard, with a live map of India showing orders by state.
+- id: upskillist
+  role: UI Engineer
+  org: Upskillist
+  start: Dec 2021
+  end: Jun 2023
+  bullets:
+    - I rebuilt the signup flow in React and TypeScript. New signups increased by 25%.
+    - I built a Gatsby dashboard that helped support agents resolve queries 50% faster.
+- id: infosys
+  role: Senior Systems Engineer
+  org: Infosys
+  start: Dec 2018
+  end: Aug 2021
+  bullets:
+    - I supported production banking applications serving five million customers and coordinated hotfixes across teams, reducing issue resolution time by 20%.

@@ -1,0 +1,21 @@
+---
+import Entry from './Entry.astro';
+import { getStories } from '../lib/content';
+interface Props { title: string; id: string; more?: boolean }
+const { title, id, more = false } = Astro.props;
+const stories = await getStories();
+---
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id={`${id}-title`}>{title}</h2>
+      {more && <a class="more" href="/work/">All work</a>}
+    </div>
+    {stories.map(({ id: slug, data }) => (
+      <Entry title={data.title} callNo={data.callNo}>
+        <p>{data.summary}</p>
+        <p><a class="more" href={`/work/${slug}/`}>{data.linkText}</a></p>
+      </Entry>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import BookList from '../../components/BookList.astro';
+import { getShelves } from '../../lib/content';
+const s = await getShelves();
+const groups = [
+  { id: 'reading', title: 'Currently reading', books: s.reading },
+  { id: 'finished', title: 'Recently finished', books: s.finished },
+  { id: 'favourites', title: 'Favourites', books: s.favourites },
+  { id: 'planned', title: 'Reading list', books: s.planned },
+].filter((g) => g.books.length > 0);
+---
+<Base
+  title="Bookshelf"
+  description="What Anirudh Kanakatte is reading, has finished and plans to read next, with short notes."
+  noindex={s.all.length === 0}
+>
+  <div class="wrap page-head">
+    <span class="ref" aria-hidden="true">028</span>
+    <h1>Bookshelf</h1>
+    {groups.length === 0 && <p class="intro">No books here yet. <a class="text-link" href="/">Go to the home page</a></p>}
+  </div>
+  {groups.map((g) => (
+    <section class="section" aria-labelledby={g.id}>
+      <div class="wrap">
+        <div class="section-head"><h2 id={g.id}>{g.title}</h2></div>
+        <BookList books={g.books} reasons={g.id === 'favourites'} />
+      </div>
+    </section>
+  ))}
+</Base>

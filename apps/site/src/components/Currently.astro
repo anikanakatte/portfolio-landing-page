@@ -1,0 +1,34 @@
+---
+import { formatDay } from '../lib/publish';
+import { getNow, getShelves } from '../lib/content';
+const now = await getNow();
+const book = (await getShelves()).reading[0];
+---
+{(now || book) && (
+  <section class="section" id="currently" aria-labelledby="currently-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="currently-title">Currently</h2></div>
+      <div class="cols">
+        {now && (
+          <div>
+            <p>{now.data.summary}</p>
+            <p class="meta">Updated <time datetime={now.data.date}>{formatDay(now.data.date)}</time></p>
+            <p><a class="more" href="/now/">Read the full update</a></p>
+          </div>
+        )}
+        {book && (
+          <div id="shelf">
+            <p>Reading <strong>{book.data.title}</strong> by {book.data.author}</p>
+            {book.data.note && <p class="meta">{book.data.note}</p>}
+            <p><a class="more" href="/bookshelf/">See the bookshelf</a></p>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px 48px; padding-top: 24px; }
+  .cols p { margin: 0 0 10px; max-width: 60ch; }
+</style>

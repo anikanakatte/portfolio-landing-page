@@ -7,3 +7,5 @@ dist/
 .env
 # Local design reference (mockups, brief, chat transcript); not published.
 design/
+# Output of the fixture builds in apps/site/tests
+.test/

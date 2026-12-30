@@ -1,0 +1,69 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/BackLink.astro';
+import Prose from '../../components/Prose.astro';
+import { getPosts } from '../../lib/content';
+import { formatDay, readingMinutes } from '../../lib/publish';
+import { SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts(); // newest first
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const minutes = readingMinutes(post.body);
+const sections = headings.filter((h) => h.depth === 2);
+const showContents = minutes >= 4 && sections.length >= 3;
+const edited = data.edited !== data.published ? data.edited : undefined;
+---
+<Base
+  title={data.title}
+  description={data.summary}
+  image={data.image?.src}
+  article={{ published: data.published, edited }}
+>
+  <article class="wrap">
+    <div class="page-head">
+      <BackLink href="/blog/">Back to writing</BackLink>
+      <h1>{data.title}</h1>
+      <p class="meta facts">
+        {data.format === 'note' ? 'Note' : 'Article'} by {SITE.name} · <time datetime={data.published}>{formatDay(data.published)}</time> · {minutes} min read
+        {edited && <><br />Last edited <time datetime={edited}>{formatDay(edited)}</time></>}
+      </p>
+    </div>
+    {showContents && (
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title">Contents</h2>
+        <ol>{sections.map((h) => <li><a class="text-link" href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+    <Prose anchors><Content /></Prose>
+    <footer>
+      {(newer || older) && (
+        <nav class="siblings" aria-label="More writing">
+          {older && <p>Previous: <a class="text-link" href={`/blog/${older.id}/`} rel="prev">{older.data.title}</a></p>}
+          {newer && <p>Next: <a class="text-link" href={`/blog/${newer.id}/`} rel="next">{newer.data.title}</a></p>}
+        </nav>
+      )}
+      <p><a class="text-link" href="/rss.xml">Follow by RSS</a></p>
+    </footer>
+  </article>
+  <script is:inline src="/js/copy-code.js" defer></script>
+</Base>
+
+<style>
+  .page-head { padding-bottom: 28px; }
+  .facts { margin-top: 16px; }
+  .contents { max-width: 40rem; margin-bottom: 32px; padding-block: 16px; border-block: 1px solid var(--line); }
+  .contents h2 { font: 600 1rem/1.4 var(--f-ui); margin: 0 0 6px; }
+  .contents ol { margin: 0; padding-left: 1.4em; }
+  .contents li { padding-block: 3px; }
+  footer { max-width: 40rem; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
+  footer p { margin: 0 0 10px; }
+</style>

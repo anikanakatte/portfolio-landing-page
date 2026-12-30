@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import SelectedWork from '../../components/SelectedWork.astro';
+import WorkSlip from '../../components/WorkSlip.astro';
+---
+<Base
+  title="Work"
+  description="Building an AI copilot and large data tables for Flipkart analysts, plus Anirudh Kanakatte’s full experience and personal projects."
+>
+  <div class="wrap page-head">
+    <span class="ref" aria-hidden="true">331.7</span>
+    <h1>Work</h1>
+    <p class="intro">Two engineering stories from Flipkart, followed by my full experience and personal projects.</p>
+  </div>
+  <SelectedWork title="Case studies" id="case-studies" />
+  <WorkSlip />
+  <ProjectList />
+</Base>
