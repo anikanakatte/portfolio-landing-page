@@ -1,6 +1,6 @@
 # anirudh.dev
 
-Source for [www.anirudh.dev](https://www.anirudh.dev), Anirudh Kanakatte's personal site. It's styled as a library card catalog ("The Stacks") and built with [Astro](https://astro.build) as a static site, hosted on Netlify.
+Source for [www.anirudh.dev](https://www.anirudh.dev). It's styled as a library card catalog ("The Stacks") and built with [Astro](https://astro.build) as a static site, hosted on Netlify.
 
 ## Run it locally
 
@@ -32,7 +32,3 @@ To publish a post, log a book, update the Now page or turn on the contact form, 
 ## Contributing and AI tools
 
 Conventions, architecture, the design system and the roadmap are in [AGENTS.md](AGENTS.md). Coding agents should read it first. `CLAUDE.md` only imports it, so make edits in `AGENTS.md`.
-
-## Credits
-
-The original landing page was based on a template by [Dinesh Pandiyan](https://github.com/flexdinesh).
