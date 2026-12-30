@@ -1,14 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
+import Currently from '../components/Currently.astro';
 import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
+import PostList from '../components/PostList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import SelectedWork from '../components/SelectedWork.astro';
 import WorkSlip from '../components/WorkSlip.astro';
-import Writing from '../components/Writing.astro';
+import { getPosts } from '../lib/content';
+const posts = (await getPosts()).slice(0, 3);
 ---
 <Base>
   <Hero />
-  <Projects />
-  <WorkSlip />
-  <Writing />
-  <!-- Step 4: Shelf (028), Contact (384) -->
+  <SelectedWork title="Selected work" id="selected-work" more />
+  <WorkSlip compact />
+  <ProjectList homepage />
+  {posts.length > 0 && (
+    <section class="section" id="writing" aria-labelledby="writing-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="writing-title">Latest writing</h2>
+          <a class="more" href="/blog/">All writing</a>
+        </div>
+        <PostList posts={posts} brief />
+      </div>
+    </section>
+  )}
+  <Currently />
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="contact-title">Contact</h2></div>
+      <p class="invite">Have a role in mind, a question about something I’ve built, or a recommendation for my next read? I’d love to hear from you.</p>
+      <a class="btn solid" href="/contact/">Get in touch</a>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .invite { max-width: 60ch; margin: 24px 0 18px; }
+</style>

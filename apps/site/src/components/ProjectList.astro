@@ -1,0 +1,29 @@
+---
+import Entry from './Entry.astro';
+import { getProjects } from '../lib/content';
+interface Props { homepage?: boolean }
+const { homepage = false } = Astro.props;
+const projects = (await getProjects()).filter((p) => !homepage || p.data.homepage);
+---
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="projects-title">Personal projects</h2>
+      {homepage && <a class="more" href="/work/#projects">All projects</a>}
+    </div>
+    {projects.map(({ id, data }) => (
+      <Entry id={id} title={data.title} callNo={data.callNo} status={data.status}>
+        <p>{data.summary}</p>
+        {data.links.length > 0 && (
+          <p>
+            {data.links.map((l) => (
+              <a class="more" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} for ${data.title}`}>
+                {l.label} ↗
+              </a>
+            ))}
+          </p>
+        )}
+      </Entry>
+    ))}
+  </div>
+</section>

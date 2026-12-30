@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/BackLink.astro';
+import Prose from '../../components/Prose.astro';
+import { getShelves, hasNotes } from '../../lib/content';
+import { formatDay } from '../../lib/publish';
+
+// Only books with longer notes get a page.
+export async function getStaticPaths() {
+  return (await getShelves()).all
+    .filter(hasNotes)
+    .map((book) => ({ params: { slug: book.id }, props: { book } }));
+}
+const { data } = Astro.props.book;
+const { Content } = await render(Astro.props.book);
+const STATUS = { planned: 'On the reading list', reading: 'Currently reading', finished: 'Finished' };
+---
+<Base title={`Notes on ${data.title}`} description={data.note ?? `Anirudh Kanakatte’s notes on ${data.title} by ${data.author}.`}>
+  <article class="wrap">
+    <div class="page-head">
+      <BackLink href="/bookshelf/">Back to the bookshelf</BackLink>
+      <h1>{data.title}</h1>
+      <p class="intro">{data.author}</p>
+      <p class="meta">
+        {STATUS[data.status]}{data.finished && ` ${formatDay(data.finished)}`}{data.rating && ` · Rated ${data.rating} out of 5`}
+      </p>
+      {data.cover && <Image src={data.cover} alt={`Cover of ${data.title}`} width={160} height={240} fit="cover" densities={[1, 2]} loading="eager" />}
+    </div>
+    <Prose><Content /></Prose>
+  </article>
+</Base>
+
+<style>
+  .page-head { padding-bottom: 28px; }
+  .meta { margin-top: 8px; }
+  img { margin-top: 22px; border-radius: 2px; box-shadow: var(--shadow); }
+</style>

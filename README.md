@@ -15,7 +15,9 @@ pnpm dev       # http://localhost:4321
 
 `pnpm build` writes the site to `apps/site/dist`, and `pnpm preview` serves that build.
 
-The Projects section is read from GitHub at build time. Set `GITHUB_TOKEN` to avoid GitHub's anonymous rate limit.
+`pnpm check` runs the type check and `pnpm test` runs the tests.
+
+To publish a post, log a book, update the Now page or turn on the contact form, see [docs/CONTENT.md](docs/CONTENT.md).
 
 ## Layout
 
@@ -23,8 +25,9 @@ The Projects section is read from GitHub at build time. Set `GITHUB_TOKEN` to av
 |---|---|
 | `apps/site` | The Astro site |
 | `packages/tokens` | Light and dark design tokens (CSS custom properties) |
-| `netlify/functions` | The `/resume.pdf` function |
-| `.github/workflows/rebuild.yml` | Daily check that rebuilds the site when the projects change |
+| `apps/site/src/content` | Case studies, projects, posts, books and Now updates |
+| `netlify` | The `/api/contact` function |
+| `.github/workflows/rebuild.yml` | Manual rebuild, for scheduled posts |
 
 ## Contributing and AI tools
 

@@ -6,15 +6,20 @@ import youngSerif from '@fontsource/young-serif/files/young-serif-latin-400-norm
 import CabinetHeader from '../components/CabinetHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { SITE } from '../lib/site';
+import { getPosts } from '../lib/content';
 
 interface Props {
-  title?: string;
+  title?: string; // page name; the site name is added. Omit on the homepage.
   description?: string;
   noindex?: boolean;
+  image?: string; // link preview image path
+  article?: { published: string; edited?: string };
 }
-const { title = SITE.title, description = SITE.description, noindex = false } = Astro.props;
+const { description = SITE.description, noindex = false, article } = Astro.props;
+const title = Astro.props.title ? `${Astro.props.title} | ${SITE.name}` : SITE.title;
+const hasPosts = (await getPosts()).length > 0;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImage = new URL('/assets/android-chrome-512x512.png', SITE.url).href;
+const ogImage = new URL(Astro.props.image ?? '/assets/android-chrome-512x512.png', SITE.url).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -27,12 +32,14 @@ const ogImage = new URL('/assets/android-chrome-512x512.png', SITE.url).href;
     <meta name="theme-color" content="#23463A" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15241E" media="(prefers-color-scheme: dark)" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.edited && <meta property="article:modified_time" content={article.edited} />}
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content={Astro.props.image ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:site" content={SITE.twitter} />
 
     <link rel="icon" href="/assets/favicon.ico" sizes="any" />
@@ -41,9 +48,11 @@ const ogImage = new URL('/assets/android-chrome-512x512.png', SITE.url).href;
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {hasPosts && <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: Writing`} href="/rss.xml" />}
 
     <link rel="preload" href={youngSerif} as="font" type="font/woff2" crossorigin />
     <script is:inline src="/js/theme.js"></script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

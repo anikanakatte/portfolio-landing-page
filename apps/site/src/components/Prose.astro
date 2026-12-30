@@ -1,0 +1,16 @@
+---
+// Rendered Markdown with a link to each heading, added at build time so it needs no JavaScript.
+interface Props { anchors?: boolean }
+const html: string = (await Astro.slots.render('default')) ?? '';
+const out = Astro.props.anchors
+  ? html.replace(/<h([23])([^>]*\sid="([^"]+)"[^>]*)>([\s\S]*?)<\/h\1>/g, (_, level, attrs, id, inner) => {
+      const label = inner.replace(/<[^>]+>/g, '').replaceAll('"', '&quot;');
+      return `<h${level}${attrs}>${inner} <a class="anchor" href="#${id}" aria-label="Link to section: ${label}">#</a></h${level}>`;
+    })
+  : html;
+---
+<div class="prose" set:html={out} />
+<style is:global>
+  .prose .anchor { color: var(--muted); text-decoration: none; font-family: var(--f-type); padding-inline: 4px; }
+  .prose .anchor:hover { color: var(--ink); }
+</style>

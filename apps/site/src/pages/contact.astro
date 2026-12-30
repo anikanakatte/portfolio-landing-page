@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import { GITHUB, LINKEDIN } from '../lib/site';
+import { LIMITS, isConfigured } from '../../../../netlify/lib/contact.mjs';
+
+// Build time only: whether email delivery is set up. The values never reach the page.
+const enabled = isConfigured(process.env);
+---
+<Base title="Contact" description="Send Anirudh Kanakatte a message about a role, a project or a book recommendation.">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="ref" aria-hidden="true">384</span>
+      <h1>Get in touch</h1>
+      <p class="intro">Have a role in mind, a question about something I’ve built, or a recommendation for my next read? I’d love to hear from you.</p>
+    </div>
+
+    {enabled ? (
+      <form id="contact-form" action="/api/contact" method="post">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="name-error" />
+          <p class="error" id="name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} aria-describedby="email-error" />
+          <p class="error" id="email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="subject">Subject (optional)</label>
+          <input id="subject" name="subject" type="text" maxlength={LIMITS.subject} aria-describedby="subject-error" />
+          <p class="error" id="subject-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="8" required data-limit={LIMITS.message} aria-describedby="message-limit message-error"></textarea>
+          <p class="meta" id="message-limit">Up to {LIMITS.message.toLocaleString('en')} characters</p>
+          <p class="error" id="message-error" hidden></p>
+        </div>
+        {/* Honeypot: people never see or reach this field. */}
+        <div class="trap" aria-hidden="true">
+          <label for="website">Leave this empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="meta">Your name, email and message are emailed to me so I can read and reply. This site doesn’t store them.</p>
+        <button class="btn solid" type="submit">Send message</button>
+        <p id="form-status" role="status"></p>
+      </form>
+    ) : (
+      <p class="unavailable">The contact form isn’t available right now. The best way to reach me is a message on <a class="text-link" href={LINKEDIN}>LinkedIn</a>.</p>
+    )}
+
+    <p class="direct">Find me on <a class="text-link" href={LINKEDIN} rel="me">LinkedIn</a> or <a class="text-link" href={GITHUB} rel="me">GitHub</a>.</p>
+  </div>
+  {enabled && <script is:inline src="/js/contact.js" defer></script>}
+</Base>
+
+<style>
+  .page-head { padding-bottom: 28px; }
+  form { max-width: 40rem; padding-top: 26px; border-top: 2px solid var(--rule-red); }
+  .field { margin-bottom: 22px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, textarea {
+    width: 100%; font: 400 1rem/1.5 var(--f-ui); color: var(--card-ink); background: var(--card);
+    border: 1.5px solid var(--muted); border-radius: 3px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; }
+  .field .meta { margin-top: 6px; }
+  [aria-invalid='true'] { border-color: var(--rule-red); border-width: 2.5px; }
+  .error { margin: 6px 0 0; font-weight: 600; }
+  .error::before { content: '! '; color: var(--rule-red); }
+  .trap { position: absolute; left: -9999px; }
+  .btn { margin-top: 18px; }
+  .btn[aria-disabled='true'] { opacity: .75; cursor: progress; }
+  #form-status { margin: 16px 0 0; min-height: 1.55em; font-weight: 600; }
+  .unavailable { max-width: 60ch; padding-top: 22px; border-top: 2px solid var(--rule-red); }
+  .direct { margin: 26px 0 10px; }
+</style>

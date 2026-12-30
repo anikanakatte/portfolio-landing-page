@@ -7,7 +7,7 @@ This file is the shared guide for all coding agents. `CLAUDE.md` only imports it
 ## Setup
 - pnpm monorepo: `apps/site` is the Astro site (static output), `packages/tokens` holds the light/dark design tokens (CSS custom properties).
 - Toolchain: Node 22.23.4 (`.nvmrc`; run `nvm use`), pnpm 10.34.9 via corepack, Astro 7.4.2.
-- Commands (repo root): `pnpm dev` (http://localhost:4321), `pnpm build`, `pnpm preview`. Builds read GitHub, so set `GITHUB_TOKEN` locally to avoid rate limits.
+- Commands (repo root): `pnpm dev` (http://localhost:4321), `pnpm build`, `pnpm preview`, `pnpm check` (types), `pnpm test`. Run the last two before handing work back.
 - Hosted on Netlify via its GitHub integration: pushes to `master` deploy production, PRs get deploy previews. `netlify.toml` builds with `pnpm build` and publishes `apps/site/dist`.
 - Canonical host is `www.anirudh.dev` (the bare domain redirects to it). Canonical URLs, `og:url`, robots.txt and the sitemap use `www`.
 - Repo default branch: `master`. Work on a branch from an up-to-date `master` and open a PR.
@@ -15,7 +15,8 @@ This file is the shared guide for all coding agents. `CLAUDE.md` only imports it
 ## Conventions
 - Never set `user.email` in this repo. Commits use the GitHub no-reply address from the global git config.
 - Icons are inline SVGs (Font Awesome Free 6.5.2, CC BY 4.0). Keep the attribution comment in `apps/site/src/components/SocialIcon.astro`.
-- Client JS stays minimal: today only `apps/site/public/js/theme.js` (theme toggle, loaded blocking in `<head>`). No UI framework runtime.
+- Client JS stays minimal, in `apps/site/public/js/`: `theme.js` (loaded blocking in `<head>`), `contact.js` (contact page) and `copy-code.js` (posts). Pages must work without it. No UI framework runtime.
+- Internal links end in a slash (`/work/`). `integrations/check-links.mjs` fails the build on missing pages, missing `#fragments` and duplicate ids.
 - Never put a phone number, email address or postal address on the site or in the repo (it's public).
 
 ## Security headers
@@ -24,49 +25,37 @@ This file is the shared guide for all coding agents. `CLAUDE.md` only imports it
 - Adding an external resource means updating `BASE` in `csp-headers.mjs`.
 
 ## Content and data
-- Hero copy: "Hi, I'm Anirudh. Welcome to my corner of the internet." / "I'm a Full Stack AI Engineer. Here I share what I'm building, what I'm reading, what I'm writing about, and whatever else has my attention lately." The catalog card shows the static stack in `SITE.stack` (`apps/site/src/lib/site.ts`) and the start year `SITE.since` (2018). No repo count.
-- Projects (005): built at build time from public, non-fork repos tagged with the topic `portfolio` (`apps/site/src/lib/projects.ts`, using `apps/site/src/lib/github.ts`). Title and description come from the README's H1 and first paragraph (fallback: repo About description). The live link comes from the repo's Website field (fallback: first hosting link in the README); dead links are dropped. Newest push first.
-- GitHub failure: production builds fail (Netlify keeps the last good deploy); dev logs a warning and renders without projects. Netlify has `GITHUB_TOKEN` set.
-- Work (331.7): `apps/site/src/content/work.yaml`, sorted by date on the site, 2 bullets per role, outcome first.
-- Résumé: the "View full résumé (PDF)" button under the Work slip opens `/resume.pdf`, served by `netlify/functions/resume.mjs`. It proxies the public Google Doc's PDF export (doc ID in `DEFAULT_RESUME_DOC_ID`, overridable with the `RESUME_DOC_ID` env var) and sends it `inline` so it opens in the browser's PDF viewer. It's cached for 1 hour in Netlify's durable CDN cache and returns an uncached 502 if Google stops serving a PDF (for example, the doc's sharing changed). Update the résumé by editing the Google Doc; no PDF lives in the repo.
-- Writing (808): placeholder card until the blog ships. The "Reading room" button and RSS link are behind `SITE.blogEnabled`.
+How to publish is in `docs/CONTENT.md`. Schemas are in `apps/site/src/content.config.ts`.
+- Pages read collections only through `apps/site/src/lib/content.ts`. Publication and ordering rules are in `lib/publish.ts` (India time). Navigation, homepage, RSS and page generation all use them; the sitemap skips pages marked `noindex`.
+- Drafts and future-dated entries show in `pnpm dev` only. Never publish invented posts, books or reviews. Sample content lives in `apps/site/tests/fixtures/` and is only built when `CONTENT_FIXTURES` is set, which `astro.config.mjs` refuses on Netlify.
+- Now is linked from the footer only, always as the last link, not from the header.
+- Writing and Bookshelf are hidden from navigation until they have a published entry. Their empty pages stay reachable but aren't indexed.
+- Projects are a curated local list (`content/projects/`). Nothing is fetched from GitHub.
+- The Flipkart AI copilot leads the hero, the case studies and the Flipkart entry. Claims must match the résumé: about 5,000 analysts use Plato (not the copilot), 100,000 rows is capacity (not speed), and he built the copilot's interface (not the AI model). Leave out any analyst workload percentage. If the estimated $3M saving is ever used, credit it to the whole platform. Call him a frontend engineer (`SITE.descriptor`); keep official job titles in `experience.yaml`.
+- Résumé: `apps/site/public/resume.pdf`, supplied by the owner and served as is at `/resume.pdf`. Never regenerate it, and check any replacement for a phone number or email address (text, links and metadata). The version with contact details stays out of the repo.
+- Contact: `netlify/functions/contact.mjs` wraps `netlify/lib/contact.mjs`, which validates, checks the honeypot and emails through Resend. Netlify Forms wasn't used because it can't enforce the length limits on the server. The form renders only when all three env vars are present at build time. Never log message contents.
 
 ## Rebuilds
-- `.github/workflows/rebuild.yml` runs daily at 06:00 IST. It fingerprints the `portfolio`-tagged repos and calls the `NETLIFY_BUILD_HOOK` repo secret only when the fingerprint differs from the last rebuild (kept in the Actions cache). A manual run with `force` rebuilds regardless. There are no unconditional scheduled builds.
+- `.github/workflows/rebuild.yml` is a manual trigger for the `NETLIFY_BUILD_HOOK` repo secret, for publishing a scheduled post. There are no automatic scheduled builds.
 
 ## Design: "The Stacks"
 Mockups live in a local, git-ignored `design/` folder (`prototype.html` = home, `blog.html` = reading room, `brief.html` = brief) and are not committed. Use them only for layout and styles; their text is placeholder and must not be copied onto the site. If `design/` is missing, follow the existing components and tokens.
 
-Sections (nav labels are Dewey Decimal classes):
-
-| Class | Section | Treatment |
-|---|---|---|
-| 005 | Projects | Typed index cards: call number, year, description, "Subjects" for tech stack |
-| 331.7 | Work | A date-due slip with violet stamped dates |
-| 808 | Writing | Latest posts on the home page; the full blog is a separate "reading room" app |
-| 028 | Bookshelf | Clickable book spines on a shelf, with a detail card |
-| 384 | Contact | A "request slip" form, stamped RECEIVED on submit. No email address on the page. |
+Dewey numbers are small, decorative and hidden from assistive technology: Work 331.7, Projects 005, Writing 808, Bookshelf 028, Now 920, Contact 384.
 
 Visual system:
-- Green cabinet bands, brass label holders, card stock with one red header rule, blue ruling and a rod hole.
-- Type: Young Serif (display), Courier Prime (typed card text), Public Sans (UI), Newsreader (blog body).
+- Green cabinet bands, brass label holders, card stock with one red header rule, blue ruling and a rod hole. The angled author card is the signature element; case studies and lists use plain ruled rows, not more cards.
+- Type: Young Serif (display), Courier Prime (typed card text), Public Sans (UI and all body text). Keep Courier for dates and labels.
 - Light and dark themes, both via CSS tokens.
 
 ## Roadmap
-- Phase 2 (in progress): main site.
-  - Done: scaffold, layout/header/theme toggle/footer, hero, Projects, Work, Writing placeholder, résumé route, rebuild-on-change.
-  - Next, in order (the header already links to Contact and Shelf, but neither section exists yet):
-    1. Contact (384) with Netlify Forms and a honeypot.
-    2. Bookshelf (028) with `books.yaml`.
-    3. A styled 404.
-- Phase 3: blog, a separate Astro app in `apps/blog` with `base: "/blog"` on its own Netlify site, served at `/blog` by the proxy rule already in `netlify.toml`. MDX, Shiki, RSS and generated share images. Then set `SITE.blogEnabled`.
-- Phase 4: /now page, book sync, privacy-friendly analytics, drawer view transitions.
+- Done: homepage, work index and two case studies, Contact, Bookshelf, Writing with RSS, Now.
+- Next: turn on contact email delivery (`docs/CONTENT.md`), first books, first post, a styled 404.
+- Ideas for later: `/uses`, `/colophon`, privacy-friendly analytics.
 
 ### Open questions for the owner
 Ask before assuming an answer.
-- Contact: where should submissions be sent? Set this in Netlify, never in the repo.
-- Bookshelf: which books, and what should each card show (status, rating, a short note)?
-- Blog: which posts are ready for launch?
+- Bookshelf: which books? Writing: which post comes first?
 
 ## History
 `design/chat-transcript.md` (local, git-ignored) holds the design discussion behind these decisions. Read it only when you need the reasoning.
